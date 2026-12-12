@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,8 +61,14 @@ internal fun BasePreferenceWidget(
         if (icon != null) {
             Box(
                 modifier = Modifier
-                    .padding(start = PrefsHorizontalPadding, end = 8.dp)
+                    .padding(start = PrefsHorizontalPadding)
+                    .size(40.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = CircleShape,
+                    )
                     .alpha(contentAlpha),
+                contentAlignment = Alignment.Center,
                 content = { icon() },
             )
         }

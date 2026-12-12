@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import eu.kanade.domain.ui.UiPreferences
@@ -12,10 +13,15 @@ import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.widget.AppIconPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
+import eu.kanade.tachiyomi.util.system.AppIconManager
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
@@ -50,6 +56,9 @@ data object SettingsAppearanceScreen : SearchableSettings {
     private fun getThemeGroup(
         uiPreferences: UiPreferences,
     ): Preference.PreferenceGroup {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+
         val themeModePref = uiPreferences.themeMode
         val themeMode by themeModePref.collectAsState()
 
@@ -58,6 +67,9 @@ data object SettingsAppearanceScreen : SearchableSettings {
 
         val amoledPref = uiPreferences.themeDarkAmoled
         val amoled by amoledPref.collectAsState()
+
+        val appIconPref = uiPreferences.appIcon
+        val appIcon by appIconPref.collectAsState()
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_theme),
@@ -77,6 +89,24 @@ data object SettingsAppearanceScreen : SearchableSettings {
                             onItemClick = { appThemePref.set(it) },
                         )
                     }
+                },
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(MR.strings.pref_app_icon),
+                ) {
+                    AppIconPreferenceWidget(
+                        value = appIcon,
+                        onItemClick = { selectedIcon ->
+                            if (selectedIcon != appIcon) {
+                                appIconPref.set(selectedIcon)
+                                scope.launch {
+                                    withContext(Dispatchers.Default) {
+                                        AppIconManager.apply(context.applicationContext, selectedIcon)
+                                    }
+                                    context.toast(MR.strings.app_icon_changed_toast)
+                                }
+                            }
+                        },
+                    )
                 },
                 Preference.PreferenceItem.SwitchPreference(
                     preference = amoledPref,

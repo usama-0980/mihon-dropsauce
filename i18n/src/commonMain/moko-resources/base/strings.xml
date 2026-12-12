@@ -224,6 +224,16 @@
       <!-- General section -->
     <string name="pref_category_theme">Theme</string>
     <string name="pref_app_theme">App theme</string>
+    <string name="pref_app_icon">App logo</string>
+    <string name="pref_app_icon_summary">Choose the launcher icon style</string>
+    <string name="app_icon_default">Default</string>
+    <string name="app_icon_light">Light</string>
+    <string name="app_icon_dark">Dark</string>
+    <string name="app_icon_monochrome">Mono</string>
+    <string name="app_icon_minimal_white">White</string>
+    <string name="app_icon_minimal_black">Black</string>
+    <string name="app_icon_dropsauce">Expressive</string>
+    <string name="app_icon_changed_toast">App logo updated</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

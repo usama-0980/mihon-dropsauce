@@ -3,12 +3,18 @@ package eu.kanade.presentation.more.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
@@ -16,6 +22,26 @@ import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import kotlinx.coroutines.delay
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import kotlin.time.Duration.Companion.seconds
+
+private val GroupOuterRadius = 20.dp
+private val GroupInnerRadius = 4.dp
+
+internal fun connectedPreferenceCardShape(index: Int, count: Int): Shape = when {
+    count <= 1 -> RoundedCornerShape(GroupOuterRadius)
+    index == 0 -> RoundedCornerShape(
+        topStart = GroupOuterRadius,
+        topEnd = GroupOuterRadius,
+        bottomStart = GroupInnerRadius,
+        bottomEnd = GroupInnerRadius,
+    )
+    index == count - 1 -> RoundedCornerShape(
+        topStart = GroupInnerRadius,
+        topEnd = GroupInnerRadius,
+        bottomStart = GroupOuterRadius,
+        bottomEnd = GroupOuterRadius,
+    )
+    else -> RoundedCornerShape(GroupInnerRadius)
+}
 
 /**
  * Preference Screen composable which contains a list of [Preference] items
@@ -52,6 +78,8 @@ fun PreferenceScreen(
                 is Preference.PreferenceGroup -> {
                     if (!preference.visible) return@fastForEachIndexed
 
+                    val visibleItems = preference.preferenceItems.filter { it.visible }
+
                     item {
                         Column {
                             PreferenceGroupHeader(
@@ -60,25 +88,50 @@ fun PreferenceScreen(
                             )
                         }
                     }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
+                    itemsIndexed(visibleItems) { index, item ->
+                        if (item is Preference.PreferenceItem.InfoPreference) {
+                            PreferenceItem(
+                                item = item,
+                                highlightKey = highlightKey,
+                            )
+                        } else {
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 1.dp),
+                                shape = connectedPreferenceCardShape(index, visibleItems.size),
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                            ) {
+                                PreferenceItem(
+                                    item = item,
+                                    highlightKey = highlightKey,
+                                )
+                            }
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
+                        } else {
+                            Spacer(modifier = Modifier.height(16.dp))
                         }
                     }
                 }
 
                 // Create Preference Item
                 is Preference.PreferenceItem<*, *> -> item {
-                    PreferenceItem(
-                        item = preference,
-                        highlightKey = highlightKey,
-                    )
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 2.dp),
+                        shape = RoundedCornerShape(GroupOuterRadius),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    ) {
+                        PreferenceItem(
+                            item = preference,
+                            highlightKey = highlightKey,
+                        )
+                    }
                 }
             }
         }
